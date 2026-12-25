@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+set -ex
+
+# LiSeer - zero-shot generalization across LiDAR sensors.
+# One checkpoint, trained only on SemanticKITTI (64-beam), applied with no
+# fine-tuning to three vehicles carrying different LiDARs:
+#   CS55 128-beam | Wildcat 80-beam | YHS 32-beam
+#
+# Output: /results/<vehicle>/pred_LiSeer_SK/<frame>.ply + <frame>.label
+#         /results/visualization/all_vehicles.mp4  (the GUI, rendered to video)
+
+CFG=projects/configs/pointocc/liseer_realdata_infer.py
+CKPT=/data/ckpts/LiSeer_SK_694.pth   # data asset: too large for the code repo
+FRAMES=50                            # frames per vehicle in the video
+
+[ -f "$CKPT" ] || { echo "ERROR: checkpoint not found at $CKPT" >&2; exit 1; }
+nvidia-smi || echo "WARNING: no GPU attached - inference requires CUDA"
+
+# ---- inference -------------------------------------------------------------
+python infer.py $CFG --checkpoint $CKPT --data-root /data/CS55    --pred-dir /results/CS55/pred_LiSeer_SK     # 64-beam trained -> 128-beam sensor
+python infer.py $CFG --checkpoint $CKPT --data-root /data/Wildcat --pred-dir /results/Wildcat/pred_LiSeer_SK  # 64-beam trained ->  80-beam sensor
+python infer.py $CFG --checkpoint $CKPT --data-root /data/YHS     --pred-dir /results/YHS/pred_LiSeer_SK      # 64-beam trained ->  32-beam sensor
+
+# ---- visualization ---------------------------------------------------------
+# videoviewer.py is an interactive Qt GUI, but a Reproducible Run is headless,
+# so it is driven offscreen: every frame of the real GUI is rendered and encoded
+# into a video. Same renderer, same layout - only the interactivity is lost.
+python videoviewer.py --data-dir /data --pred-dir /results \
+    --export /results/visualization --max-frames $FRAMES --video --fps 10
+
+cat > /results/README.txt <<'EOF'
+LiSeer - zero-shot generalization across LiDAR sensors
+======================================================
+
+One checkpoint, trained only on SemanticKITTI (64-beam), applied with no
+fine-tuning to three vehicles carrying different LiDARs:
+
+  CS55      128-beam
+  Wildcat    80-beam
+  YHS        32-beam
+
+WHERE TO LOOK
+-------------
+  visualization/all_vehicles.mp4   <- start here: all three vehicles, 50 frames each
+  visualization/<vehicle>.mp4      per-vehicle video
+  visualization/<vehicle>/*.png    the individual rendered frames
+  <vehicle>/pred_LiSeer_SK/        raw predictions: <frame>.ply + <frame>.label
+                                   (paired - same points, same order)
+
+Each frame shows: camera image | BEV semantic point cloud | drivable-area grid.
+
+WHY A VIDEO AND NOT THE INTERACTIVE GUI
+---------------------------------------
+The capsule ships a real interactive viewer (videoviewer.py: play/pause, frame
+stepping, vehicle and prediction-source selection). It cannot be shown here,
+for reasons specific to the Code Ocean environment:
+
+  1. A Reproducible Run is headless - there is no display server, so no GUI
+     window can be opened.
+  2. The "Ubuntu Desktop" cloud workstation, which would provide a display, is
+     not offered for the PyTorch/CUDA base image this capsule requires.
+  3. /results is per-session: a cloud workstation starts with an empty /results,
+     so predictions produced by a Reproducible Run are not visible from one.
+
+The video is therefore produced by driving that same GUI offscreen and
+capturing every frame it renders - identical renderer and layout, only the
+interactivity is lost. To use the GUI interactively, run the code from
+https://github.com/Easonxu-01/LiSeer-Simple on a machine with a display:
+
+  python videoviewer.py --data-dir <data> --pred-dir <predictions>
+
+CLASS IDS (COLA 8-class)
+------------------------
+  0 Other   1 Driveable Ground   2 Structure        3 Vehicle
+  4 Nature  5 Living Being       6 Movable Objects  7 Other Ground
+EOF
+
+set +x
+echo "
+Done - zero-shot results for 128 / 80 / 32-beam LiDARs from a 64-beam-trained model.
+
+  /results/visualization/all_vehicles.mp4   <- all three vehicles, $FRAMES frames each
+  /results/<vehicle>/pred_LiSeer_SK/        raw .ply + .label predictions
+
+A video is produced instead of the interactive GUI because a Reproducible Run is
+headless and /results is per-session - see /results/README.txt for details.
+"

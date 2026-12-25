@@ -1,0 +1,39 @@
+# LiSeer — inference-only environment (Code Ocean minimum stack)
+# Ubuntu 22.04 / Python 3.10 / CUDA 11.8
+#
+# Some wheels come from custom indexes; install in this order:
+#
+#   # 1) PyTorch (CUDA 11.8)
+#   pip install torch==2.1.0 torchvision==0.16.0 --index-url https://download.pytorch.org/whl/cu118
+#
+#   # 2) OpenMMLab (mmcv 2.x wheel for torch2.1/cu118 — no source build needed)
+#   pip install mmengine==0.10.3
+#   pip install mmcv==2.1.0 -f https://download.openmmlab.com/mmcv/dist/cu118/torch2.1/index.html
+#
+#   # 3) Sparse conv + scatter (CUDA 11.8 wheels)
+#   pip install spconv-cu118==2.3.6
+#   pip install torch-scatter==2.1.2+pt21cu118 -f https://data.pyg.org/whl/torch-2.1.0+cu118.html
+#
+#   # 4) Everything else
+#   pip install numpy==1.26.4 numba==0.58.1 open3d==0.18.0 plyfile==1.1.1 pyyaml scipy tqdm PyQt5
+#
+# NOTE: install torch FIRST (step 1). torch-scatter's setup.py imports torch at
+# build time, so a single combined pip install fails with ModuleNotFoundError.
+# NOTE: a CUDA GPU is REQUIRED - spconv's sparse max-pool is CUDA-only (no CPU path).
+#
+# Pinned versions (verified working):
+torch==2.1.0+cu118
+torchvision==0.16.0+cu118
+mmengine==0.10.3
+mmcv==2.1.0
+spconv-cu118==2.3.6
+torch-scatter==2.1.2+pt21cu118   # CUDA-tagged wheel; bare 2.1.2 pulls an sdist that needs torch at build time
+numpy==1.26.4
+numba==0.58.1
+llvmlite==0.41.1
+open3d==0.18.0
+plyfile==1.1.1        # NOT 1.1.4: that requires numpy>=2.0 and conflicts with numba
+pyyaml==6.0.3
+scipy==1.15.3
+tqdm==4.69.0
+PyQt5==5.15.11   # only needed for videoviewer.py (visualization)
