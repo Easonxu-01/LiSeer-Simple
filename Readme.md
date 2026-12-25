@@ -2,7 +2,7 @@
 
 **Zero-shot Generalizable LiDAR Semantic Segmentation via Scene–Sensor Disentanglement**
 
-[Project page](https://easonxu-01.github.io/LiSeer-Simple/) · [Code Ocean capsule](https://codeocean.com/capsule/3254701/tree) · [Pretrained weights](https://cloud.tsinghua.edu.cn/d/6d0d7ba5e36449fa96cf/)
+[Project page](https://easonxu-01.github.io/LiSeer-Simple/) · [Code Ocean capsule](https://codeocean.com/capsule/6152219/tree/v1) · [Pretrained weights](https://cloud.tsinghua.edu.cn/d/6d0d7ba5e36449fa96cf/)
 
 LiSeer is a sensor-agnostic LiDAR semantic-segmentation model. It separates the structure of the scene from the sampling pattern of the sensor, so a model trained on one LiDAR can be applied to LiDARs it has never seen, without fine-tuning.
 
@@ -11,7 +11,7 @@ This repository contains the **inference code** of LiSeer:
 - `infer.py` runs a trained checkpoint on raw `.bin` LiDAR scans and writes a semantic label for every point.
 - `videoviewer.py` displays the predictions together with the camera image and a drivable-area grid.
 
-The same code runs as a [Code Ocean capsule](https://codeocean.com/capsule/3254701/tree), where the environment, the weights and scans from three vehicles are already set up.
+The same code runs as a [Code Ocean capsule](https://codeocean.com/capsule/6152219/tree/v1), where the environment, the weights and scans from three vehicles are already set up.
 
 ## Installation
 
