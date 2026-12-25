@@ -41,6 +41,8 @@ apt-get install libgomp1 libgl1 libglib2.0-0 libfontconfig1 libfreetype6 libx11-
 | Pretrained weights | `LiSeer_SK_681.pth`, trained on SemanticKITTI, is the one used below | [Tsinghua Cloud](https://cloud.tsinghua.edu.cn/d/6d0d7ba5e36449fa96cf/) |
 | Real-vehicle clips | Point clouds with LiSeer predictions from the three vehicles (`.ply` and `.label`) | [Tsinghua Cloud](https://cloud.tsinghua.edu.cn/d/26f0485231e5455eae19/) |
 
+The scripts and results of the supplementary analyses are in [`review_analysis_public/`](review_analysis_public/).
+
 Put the weights in `ckpts/`.
 
 ## Run inference
@@ -117,6 +119,7 @@ run, visualize.ipynb          Code Ocean entry script and notebook
 projects/
   configs/pointocc/           inference config and label mapping
   unilidar_plugin/            model and data pipeline
+review_analysis_public/       scripts and results of the supplementary analyses
 docs/                         project page
 ```
 
